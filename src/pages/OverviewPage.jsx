@@ -5,7 +5,12 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { useAuth } from '../contexts/AuthContext';
 import { ROLES, ROLE_LABELS } from '../constants/roles';
 import { listMembers, listDomains } from '../services/members/memberService';
-import { listEvents, listIntegrations } from '../services/integrations/integrationService';
+import {
+  listEvents,
+  listAttendanceSummaries,
+  listOdSummaries,
+} from '../services/integrations/integrationService';
+import { IIC_ROSTER } from '../constants/iicRoster';
 import { PageHeader } from '../components/common/PageHeader';
 import { MetricCard } from '../components/common/MetricCard';
 import { EmptyState } from '../components/common/EmptyState';
@@ -17,7 +22,8 @@ export function OverviewPage() {
   const [members, setMembers] = useState([]);
   const [domains, setDomains] = useState([]);
   const [events, setEvents] = useState([]);
-  const [integrations, setIntegrations] = useState([]);
+  const [attendance, setAttendance] = useState([]);
+  const [odRecords, setOdRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -28,17 +34,33 @@ export function OverviewPage() {
       setError(null);
       try {
         const scopedDomain = role === ROLES.DOMAIN_HEAD ? domainId : null;
-        const [m, d, e, i] = await Promise.all([
-          role === ROLES.MEMBER ? Promise.resolve([]) : listMembers({ domainId: scopedDomain }),
-          listDomains(),
-          listEvents({ domainId: scopedDomain, maxResults: 20 }),
-          listIntegrations(),
+        const regNo = memberProfile?.regNo || null;
+        const [m, d, e, att, od] = await Promise.all([
+          role === ROLES.MEMBER ? Promise.resolve([]) : listMembers({ domainId: scopedDomain }).catch(() => []),
+          listDomains().catch(() => []),
+          listEvents({ domainId: scopedDomain, maxResults: 20 }).catch(() => []),
+          regNo ? listAttendanceSummaries({ regNo }).catch(() => []) : Promise.resolve([]),
+          regNo ? listOdSummaries({ regNo }).catch(() => []) : Promise.resolve([]),
         ]);
         if (!active) return;
-        setMembers(m);
-        setDomains(d);
+        const fallbackDomains = [
+          { id: 'startup', code: 'STARTUP', name: 'Startup' },
+          { id: 'innovations', code: 'INNOV', name: 'Innovations' },
+          { id: 'external-affairs', code: 'EXT', name: 'External Affairs' },
+          { id: 'events', code: 'EVENTS', name: 'Events' },
+          { id: 'design-social-media', code: 'DESIGN', name: 'Design & Social Media' },
+          { id: 'editorial', code: 'EDIT', name: 'Editorial' },
+        ];
+        const rosterMembers = Object.entries(IIC_ROSTER).map(([r, info]) => ({
+          id: r,
+          regNo: r,
+          ...info,
+        }));
+        setMembers(m.length > 0 ? m : rosterMembers);
+        setDomains(d.length > 0 ? d : fallbackDomains);
         setEvents(e);
-        setIntegrations(i);
+        setAttendance(att);
+        setOdRecords(od);
       } catch (err) {
         if (active) setError(err.message || 'Failed to load overview data.');
       } finally {
@@ -49,7 +71,7 @@ export function OverviewPage() {
     return () => {
       active = false;
     };
-  }, [role, domainId]);
+  }, [role, domainId, memberProfile]);
 
   const domainChartData = domains.map((d) => ({
     name: d.code || d.name,
@@ -82,7 +104,7 @@ export function OverviewPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {role !== ROLES.MEMBER && (
               <MetricCard
                 label={role === ROLES.DOMAIN_HEAD ? 'Domain Members' : 'Registered Members'}
@@ -92,93 +114,65 @@ export function OverviewPage() {
               />
             )}
             <MetricCard
-              label="IIC Domains"
-              value={domains.length}
-              helper="Configured organisational units"
-              icon={Layers}
-            />
-            <MetricCard
-              label="Tracked Events"
-              value={events.length}
-              helper="From OneView & integrated sources"
+              label="Events Conducted"
+              value={attendance.length}
+              helper="From Smart Attendance"
               icon={Calendar}
             />
             <MetricCard
-              label="Integrated Apps"
-              value={integrations.length}
-              helper="Smart Attendance & OD Tracker"
+              label="Attendance Percentage"
+              value={
+                attendance.length > 0
+                  ? `${Math.round(
+                      (attendance.filter((a) => (a.attendanceStatus || '').toLowerCase() === 'present').length /
+                        attendance.length) *
+                        100
+                    )}%`
+                  : '0%'
+              }
+              helper={`${attendance.filter((a) => (a.attendanceStatus || '').toLowerCase() === 'present').length} of ${attendance.length} present`}
               icon={ClipboardCheck}
+            />
+            <MetricCard
+              label="OD Records"
+              value={odRecords.length}
+              helper="From OD Tracker"
+              icon={FileCheck2}
             />
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="rounded-md border border-slate-200 bg-white p-4 lg:col-span-2">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Domain-wise Membership Distribution
-                </h2>
-                <Link
-                  to="/domains"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:underline"
-                >
-                  View domains <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-              {domainChartData.length === 0 ? (
-                <EmptyState
-                  icon={Layers}
-                  title="No domain data available"
-                  description="Configure IIC domains and add members to view domain-wise distribution."
-                />
-              ) : (
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={domainChartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
-                      <Tooltip />
-                      <Bar dataKey="members" fill="#0f213d" radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </div>
-
+          <div className="mt-6">
             <div className="rounded-md border border-slate-200 bg-white p-4">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">Integration Health</h2>
+                <h2 className="text-sm font-semibold text-slate-900">Your Recent OD Records</h2>
                 <Link
-                  to="/integrations"
+                  to="/od-tracking"
                   className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:underline"
                 >
-                  Details <ArrowRight className="h-3 w-3" />
+                  View all <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
-              {integrations.length === 0 ? (
+              {odRecords.length === 0 ? (
                 <EmptyState
                   icon={FileCheck2}
-                  title="No integrations configured"
-                  description="Configure Smart Attendance and OD Tracking in Firebase."
+                  title="No OD records yet"
+                  description="Your OD records from OD Tracker will appear here."
                 />
               ) : (
                 <div className="space-y-3">
-                  {integrations.map((item) => (
+                  {odRecords.slice(0, 4).map((item) => (
                     <div
                       key={item.id}
                       className="rounded-md border border-slate-200 bg-slate-50 p-3"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-900">
-                          {item.name || item.id}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-semibold text-slate-900">
+                          {item.eventName}
                         </span>
-                        <StatusBadge
-                          label={item.status || 'unverified'}
-                          variant={item.status === 'connected' ? 'success' : 'warning'}
-                        />
+                        <StatusBadge label={item.odStatus || 'Available'} variant="warning" />
                       </div>
-                      <div className="mt-1.5 text-[11px] text-slate-500">
-                        Last sync: {formatDateTime(item.lastSyncAt)}
+                      <div className="mt-1 text-[11px] text-slate-500">
+                        {item.odDate || '—'} {item.startTime ? `• ${item.startTime} – ${item.endTime}` : ''}
                       </div>
                     </div>
                   ))}

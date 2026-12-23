@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Network, Shield, Users, ChevronRight } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { listDomains, listMembers } from '../services/members/memberService';
 import { ROLES } from '../constants/roles';
 import { IIC_ROSTER } from '../constants/iicRoster';
@@ -42,11 +43,32 @@ const SECRETARY_PORTFOLIOS = [
 ];
 
 export function HierarchyPage() {
+  const { memberProfile } = useAuth();
   const [members, setMembers] = useState([]);
   const [domains, setDomains] = useState([]);
   const [selectedSecretaryRegNo, setSelectedSecretaryRegNo] = useState('24BME0325');
   const [selectedDomainId, setSelectedDomainId] = useState('events');
   const [loading, setLoading] = useState(true);
+
+  const currentRegNo = (memberProfile?.regNo || '').toUpperCase();
+  const isCurrentUser = (m) =>
+    Boolean(currentRegNo && (m?.regNo || m?.id || '').toUpperCase() === currentRegNo);
+
+  useEffect(() => {
+    if (!memberProfile?.domainId) return;
+    const ownerPortfolio = SECRETARY_PORTFOLIOS.find(
+      (p) =>
+        p.secretaryRegNo === currentRegNo || p.domainIds.includes(memberProfile.domainId)
+    );
+    if (ownerPortfolio) {
+      setSelectedSecretaryRegNo(ownerPortfolio.secretaryRegNo);
+      setSelectedDomainId(
+        ownerPortfolio.domainIds.includes(memberProfile.domainId)
+          ? memberProfile.domainId
+          : ownerPortfolio.domainIds[0]
+      );
+    }
+  }, [memberProfile, currentRegNo]);
 
   useEffect(() => {
     let active = true;
@@ -157,7 +179,9 @@ export function HierarchyPage() {
                     )}
                     <div>
                       <div className="text-sm font-semibold text-slate-900">
-                        {secretary?.name || 'Unassigned'}
+                        <span className={isCurrentUser(secretary) ? 'rounded bg-yellow-200 px-1.5 py-0.5 text-slate-950' : ''}>
+                          {secretary?.name || 'Unassigned'}
+                        </span>
                       </div>
                       <div className="text-xs text-slate-600">{secretary?.designation || ''}</div>
                     </div>
@@ -172,33 +196,31 @@ export function HierarchyPage() {
             })}
           </div>
 
-          {/* Curved Arrow: Secretary -> Selected Domain Head */}
-          <div
-            className="hidden shrink-0 items-center justify-center transition-all duration-300 lg:flex"
-            style={{
-              paddingTop: `${
-                48 +
-                (selectedSecretaryRegNo === '24BME0325'
-                  ? activeDomainIndex * 150
-                  : Math.max(0, activePortfolioIndex) * 96)
-              }px`,
-            }}
-          >
-            <svg width="44" height="28" viewBox="0 0 44 28" fill="none" className="text-slate-600">
-              <path
-                d="M3 23 Q 18 8, 39 9"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M33 4 L 40 9 L 34 15"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          {/* Dynamic Curved Arrow: Selected Secretary -> Selected Domain Head */}
+          <div className="hidden shrink-0 items-start justify-center pt-6 lg:flex">
+            {(() => {
+              const startY = 48 + Math.max(0, activePortfolioIndex) * 96;
+              const endY = 48 + (selectedSecretaryRegNo === '24BME0325' ? activeDomainIndex * 150 : 0);
+              const svgHeight = Math.max(startY, endY) + 30;
+              return (
+                <svg width="48" height={svgHeight} viewBox={`0 0 48 ${svgHeight}`} fill="none" className="text-slate-400">
+                  <path
+                    d={`M 0 ${startY} H 22 V ${endY} H 41`}
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={`M 36 ${endY - 5} L 42 ${endY} L 36 ${endY + 5}`}
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              );
+            })()}
           </div>
 
           {/* Column 2: Domain Heads */}
@@ -245,7 +267,11 @@ export function HierarchyPage() {
                           />
                         )}
                         <div>
-                          <div className="text-xs font-semibold text-slate-900">{h.name}</div>
+                          <div className="text-xs font-semibold text-slate-900">
+                            <span className={isCurrentUser(h) ? 'rounded bg-yellow-200 px-1.5 py-0.5 text-slate-950' : ''}>
+                              {h.name}
+                            </span>
+                          </div>
                           <div className="text-[11px] text-slate-500">{h.designation}</div>
                         </div>
                       </div>
@@ -293,9 +319,14 @@ export function HierarchyPage() {
               ) : (
                 <ul className="divide-y divide-slate-100 text-xs">
                   {activeDomainMembers.map((m, idx) => (
-                    <li key={m.id} className="flex items-center justify-between py-2">
-                      <span className="font-medium text-slate-800">{m.name}</span>
-                      <span className="text-[11px] text-slate-400">#{idx + 1}</span>
+                    <li
+                      key={m.id}
+                      className={`flex items-center justify-between px-2 py-2 ${
+                        isCurrentUser(m) ? 'rounded bg-yellow-200 font-semibold text-slate-950' : ''
+                      }`}
+                    >
+                      <span className="font-medium">{m.name}</span>
+                      <span className="text-[11px] text-slate-500">#{idx + 1}</span>
                     </li>
                   ))}
                 </ul>

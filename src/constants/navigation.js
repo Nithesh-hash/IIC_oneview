@@ -37,17 +37,17 @@ export const NAV_ITEMS = [
     roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
   },
   {
-    id: 'attendance',
-    label: 'Attendance Insights',
-    path: '/attendance',
-    icon: 'ClipboardCheck',
-    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
-  },
-  {
     id: 'od-tracking',
     label: 'OD Tracking',
     path: '/od-tracking',
     icon: 'FileCheck2',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'meetings',
+    label: 'Meeting Reports',
+    path: '/meetings',
+    icon: 'FileText',
     roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
   },
   {

@@ -36,9 +36,11 @@ export async function listAttendanceSummaries({ memberId = null, regNo = null, e
     constraints.push(limit(maxResults));
     const q = query(collection(smartAttDb, 'event_attendance_records'), ...constraints);
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
+    const seen = new Set();
+    const results = [];
+    for (const d of snap.docs) {
       const data = d.data();
-      return {
+      const item = {
         id: d.id,
         regNo: data.regNo || '',
         eventId: data.eventId || '',
@@ -47,7 +49,13 @@ export async function listAttendanceSummaries({ memberId = null, regNo = null, e
         attendanceStatus: data.status || 'Unknown',
         sourceApp: 'smart_attendance',
       };
-    });
+      const key = `${item.regNo.toUpperCase()}::${item.eventName}::${item.eventDate || ''}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        results.push(item);
+      }
+    }
+    return results;
   }
 
   if (!db) return [];
@@ -77,6 +85,8 @@ export async function listOdSummaries({ memberId = null, regNo = null, eventId =
         eventId: data.eventId || '',
         eventName: data.eventName || data.eventId || 'Untitled Event',
         odDate: data.odDate || null,
+        startTime: data.startTime || null,
+        endTime: data.endTime || null,
         odStatus: data.segregationStatus || 'Unknown',
         updatedAt: data.updatedAt || null,
         sourceApp: 'od_tracker',

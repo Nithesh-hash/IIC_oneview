@@ -6,8 +6,7 @@ import { listOdSummaries } from '../services/integrations/integrationService';
 import { PageHeader } from '../components/common/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { DataFreshnessBanner } from '../components/common/DataFreshnessBanner';
-import { formatDateTime } from '../utils/formatters';
+import { formatDate } from '../utils/formatters';
 
 export function OdTrackingPage() {
   const { role, memberProfile } = useAuth();
@@ -39,14 +38,6 @@ export function OdTrackingPage() {
         subtitle="On-Duty (OD) processing status synchronised from OD Tracking System."
       />
 
-      <div className="mb-4">
-        <DataFreshnessBanner
-          state="synced"
-          sourceName="OD Tracking System"
-          message="OD processing status is tracked separately from event attendance."
-        />
-      </div>
-
       {loading ? (
         <div className="h-56 animate-pulse rounded-md border border-slate-200 bg-white" />
       ) : records.length === 0 ? (
@@ -62,8 +53,8 @@ export function OdTrackingPage() {
               <tr>
                 <th className="px-4 py-3">Reg. No</th>
                 <th className="px-4 py-3">Event</th>
+                <th className="px-4 py-3">OD Date &amp; Time</th>
                 <th className="px-4 py-3">OD Status</th>
-                <th className="px-4 py-3">Last Updated</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -73,14 +64,19 @@ export function OdTrackingPage() {
                   <td className="px-4 py-3 font-medium text-slate-900">
                     {r.eventName || r.eventId}
                   </td>
+                  <td className="px-4 py-3 text-xs text-slate-700">
+                    <div>{formatDate(r.odDate)}</div>
+                    {(r.startTime || r.endTime) && (
+                      <div className="text-slate-500">
+                        {r.startTime || '—'} – {r.endTime || '—'}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <StatusBadge
                       label={r.odStatus || 'Unknown'}
                       variant={r.odStatus === 'processed' ? 'success' : 'warning'}
                     />
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {formatDateTime(r.updatedAt)}
                   </td>
                 </tr>
               ))}

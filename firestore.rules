@@ -62,6 +62,22 @@ service cloud.firestore {
       allow write: if false; // Managed by Cloud Functions only
     }
 
+    match /meetings/{meetingId} {
+      allow read: if isAdminOrSecretary()
+        || (isSignedIn() && resource.data.visibility == 'all')
+        || (isSignedIn() && resource.data.visibility == 'domain' && resource.data.domainId == userDomain());
+
+      allow create: if isAdminOrSecretary()
+        || (isSignedIn() && userRole() == 'domain_head'
+            && request.resource.data.visibility == 'domain'
+            && request.resource.data.domainId == userDomain());
+
+      allow update, delete: if isAdminOrSecretary()
+        || (isSignedIn() && userRole() == 'domain_head'
+            && resource.data.uploadedBy == request.auth.uid
+            && resource.data.domainId == userDomain());
+    }
+
     match /integrations/{docId} {
       allow read: if isSignedIn();
       allow write: if isAdminOrSecretary();

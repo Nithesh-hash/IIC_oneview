@@ -13,6 +13,7 @@ import { DomainsPage } from './pages/DomainsPage';
 import { EventsPage } from './pages/EventsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { OdTrackingPage } from './pages/OdTrackingPage';
+import { MeetingsPage } from './pages/MeetingsPage';
 import { EngagementPage } from './pages/EngagementPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/events" element={<EventsPage />} />
               <Route path="/attendance" element={<AttendancePage />} />
               <Route path="/od-tracking" element={<OdTrackingPage />} />
+              <Route path="/meetings" element={<MeetingsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
 
               <Route

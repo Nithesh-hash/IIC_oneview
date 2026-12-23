@@ -2,6 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
+import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const firebaseConfig = {
@@ -21,6 +22,7 @@ let app = null;
 let auth = null;
 let db = null;
 let functions = null;
+let storage = null;
 let smartAttDb = null;
 let odTrackerDb = null;
 
@@ -29,6 +31,7 @@ if (isFirebaseConfigured) {
   auth = getAuth(app);
   db = getFirestore(app);
   functions = getFunctions(app, 'us-central1');
+  storage = getStorage(app);
 
   const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
   if (appCheckSiteKey && typeof window !== 'undefined') {
@@ -69,4 +72,4 @@ if (import.meta.env.VITE_OD_TRACKER_API_KEY && import.meta.env.VITE_OD_TRACKER_P
   odTrackerDb = getFirestore(odTrackerApp);
 }
 
-export { app, auth, db, functions, smartAttDb, odTrackerDb };
+export { app, auth, db, functions, storage, smartAttDb, odTrackerDb };
