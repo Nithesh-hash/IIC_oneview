@@ -1,0 +1,12 @@
+{
+  "name": "iic-oneview-functions",
+  "description": "IIC OneView Firebase Cloud Functions (2nd Generation, JavaScript)",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.1.0",
+    "firebase-functions": "^6.3.2"
+  }
+}

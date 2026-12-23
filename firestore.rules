@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return request.auth.token.role != null ? request.auth.token.role : 'member';
+    }
+
+    function userDomain() {
+      return request.auth.token.domainId;
+    }
+
+    function isAdminOrSecretary() {
+      return isSignedIn() && userRole() in ['system_admin', 'secretary'];
+    }
+
+    function isDomainHeadFor(domainId) {
+      return isSignedIn() && userRole() == 'domain_head' && userDomain() == domainId;
+    }
+
+    match /members/{memberId} {
+      allow list: if request.query.limit <= 1;
+      allow read: if isAdminOrSecretary()
+        || (isSignedIn() && resource.data.uid == request.auth.uid)
+        || isDomainHeadFor(resource.data.domainId)
+        || (isSignedIn() && userRole() == 'coordinator' && resource.data.domainId == userDomain());
+
+      allow create: if isAdminOrSecretary()
+        || (isSignedIn() && userRole() == 'domain_head' && request.resource.data.domainId == userDomain())
+        || (isSignedIn() && request.auth.uid == memberId && request.resource.data.uid == request.auth.uid);
+
+      // Prevent users from escalating their own role
+      allow update: if isAdminOrSecretary()
+        || (isDomainHeadFor(resource.data.domainId)
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.domainId == resource.data.domainId);
+
+      allow delete: if isAdminOrSecretary();
+    }
+
+    match /domains/{domainId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrSecretary();
+    }
+
+    match /events/{eventId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrSecretary() || (isSignedIn() && userRole() == 'domain_head');
+    }
+
+    match /attendance_summary/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Managed by Cloud Functions only
+    }
+
+    match /od_summary/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Managed by Cloud Functions only
+    }
+
+    match /integrations/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrSecretary();
+    }
+
+    match /sync_logs/{logId} {
+      allow read: if isAdminOrSecretary();
+      allow write: if false; // Managed by Cloud Functions only
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAdminOrSecretary();
+      allow write: if false; // Managed by Cloud Functions only
+    }
+  }
+}
