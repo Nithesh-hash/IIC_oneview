@@ -1,0 +1,88 @@
+import { ROLES } from './roles';
+
+export const NAV_ITEMS = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    path: '/',
+    icon: 'LayoutDashboard',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'members',
+    label: 'Member Directory',
+    path: '/members',
+    icon: 'Users',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR],
+  },
+  {
+    id: 'hierarchy',
+    label: 'Organisational Hierarchy',
+    path: '/hierarchy',
+    icon: 'Network',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'domains',
+    label: 'Domains',
+    path: '/domains',
+    icon: 'Layers',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR],
+  },
+  {
+    id: 'events',
+    label: 'Events',
+    path: '/events',
+    icon: 'Calendar',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'attendance',
+    label: 'Attendance Insights',
+    path: '/attendance',
+    icon: 'ClipboardCheck',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'od-tracking',
+    label: 'OD Tracking',
+    path: '/od-tracking',
+    icon: 'FileCheck2',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+  {
+    id: 'engagement',
+    label: 'Engagement Analytics',
+    path: '/engagement',
+    icon: 'BarChart3',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR],
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    path: '/reports',
+    icon: 'FileSpreadsheet',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR],
+  },
+  {
+    id: 'integrations',
+    label: 'Integrated Applications',
+    path: '/integrations',
+    icon: 'Blocks',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR],
+  },
+  {
+    id: 'sync-monitor',
+    label: 'Synchronisation Monitor',
+    path: '/sync-monitor',
+    icon: 'RefreshCw',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY],
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    path: '/settings',
+    icon: 'Settings',
+    roles: [ROLES.SYSTEM_ADMIN, ROLES.SECRETARY, ROLES.DOMAIN_HEAD, ROLES.COORDINATOR, ROLES.MEMBER],
+  },
+];
