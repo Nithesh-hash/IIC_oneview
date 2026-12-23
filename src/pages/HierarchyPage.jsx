@@ -90,9 +90,13 @@ export function HierarchyPage() {
     };
   }, []);
 
-  const activePortfolio = SECRETARY_PORTFOLIOS.find(
+  const activePortfolioIndex = SECRETARY_PORTFOLIOS.findIndex(
     (p) => p.secretaryRegNo === selectedSecretaryRegNo
   );
+  const activePortfolio = activePortfolioIndex >= 0 ? SECRETARY_PORTFOLIOS[activePortfolioIndex] : null;
+  const activeDomainIndex = activePortfolio
+    ? Math.max(0, activePortfolio.domainIds.indexOf(selectedDomainId))
+    : 0;
   const activeDomain = domains.find((d) => d.id === selectedDomainId);
   const activeDomainMembers = members.filter(
     (m) => m.domainId === selectedDomainId && m.role !== ROLES.DOMAIN_HEAD
@@ -169,7 +173,10 @@ export function HierarchyPage() {
           </div>
 
           {/* Curved Arrow: Secretary -> Domain Heads */}
-          <div className="hidden shrink-0 items-center justify-center pt-16 lg:flex">
+          <div
+            className="hidden shrink-0 items-center justify-center transition-all duration-300 lg:flex"
+            style={{ paddingTop: `${48 + Math.max(0, activePortfolioIndex) * 96}px` }}
+          >
             <svg width="44" height="28" viewBox="0 0 44 28" fill="none" className="text-slate-600">
               <path
                 d="M3 23 Q 18 8, 39 9"
@@ -243,7 +250,10 @@ export function HierarchyPage() {
           </div>
 
           {/* Curved Arrow(s): Domain Heads -> Members (3 converging curved arrows for Innovations & External Affairs) */}
-          <div className="hidden shrink-0 items-center justify-center pt-16 lg:flex">
+          <div
+            className="hidden shrink-0 items-center justify-center transition-all duration-300 lg:flex"
+            style={{ paddingTop: `${48 + activeDomainIndex * 150}px` }}
+          >
             {selectedDomainId === 'innovations' || selectedDomainId === 'external-affairs' ? (
               <svg width="48" height="96" viewBox="0 0 48 96" fill="none" className="text-slate-600">
                 <path d="M3 16 Q 22 18, 42 48" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
