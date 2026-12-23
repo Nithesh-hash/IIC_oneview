@@ -255,17 +255,16 @@ export function HierarchyPage() {
             style={{ paddingTop: `${48 + activeDomainIndex * 150}px` }}
           >
             {selectedDomainId === 'innovations' || selectedDomainId === 'external-affairs' ? (
-              <svg width="48" height="96" viewBox="0 0 48 96" fill="none" className="text-slate-600">
-                <path d="M3 16 Q 22 18, 42 48" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                <path d="M3 48 Q 22 44, 42 48" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                <path d="M3 80 Q 22 78, 42 48" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                <path
-                  d="M35 42 L 43 48 L 36 54"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg width="48" height="168" viewBox="0 0 48 168" fill="none" className="text-slate-600">
+                {/* Arrow 1 */}
+                <path d="M4 34 Q 22 22, 41 24" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                <path d="M35 19 L 42 24 L 36 30" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                {/* Arrow 2 */}
+                <path d="M4 90 Q 22 78, 41 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                <path d="M35 75 L 42 80 L 36 86" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                {/* Arrow 3 */}
+                <path d="M4 146 Q 22 134, 41 136" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                <path d="M35 131 L 42 136 L 36 142" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             ) : (
               <svg width="44" height="28" viewBox="0 0 44 28" fill="none" className="text-slate-600">
