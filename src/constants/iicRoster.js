@@ -48,6 +48,7 @@ export const IIC_ROSTER = {
   // Innovations (50)
   '24MIS0319': { name: 'Nithesh Kumar T', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0478': { name: 'Dhanvanth S K', designation: 'Member', domainId: 'innovations', role: 'member' },
+  '24MIS0482': { name: 'Harshini J', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0513': { name: 'Jeevika S', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0217': { name: 'Mahesh P', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0529': { name: 'Dhuvarakesh T', designation: 'Member', domainId: 'innovations', role: 'member' },
@@ -55,7 +56,6 @@ export const IIC_ROSTER = {
   '24MIS0462': { name: 'Sai Sanjay Suresh', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0172': { name: 'Madhan Kumaran R', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24MIS0085': { name: 'Lakshmanan M', designation: 'Member', domainId: 'innovations', role: 'member' },
-  '24MIS0482': { name: 'Harshini J', designation: 'Member', domainId: 'innovations', role: 'member' },
   '25BCE0625': { name: 'Jhanvi Vashishth', designation: 'Member', domainId: 'innovations', role: 'member' },
   '24BDE0154': { name: 'Kartikay Agarwal', designation: 'Member', domainId: 'innovations', role: 'member' },
   '25BCE0014': { name: 'Abhinav Gupta', designation: 'Member', domainId: 'innovations', role: 'member' },
