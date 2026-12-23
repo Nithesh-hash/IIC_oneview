@@ -260,40 +260,26 @@ export function HierarchyPage() {
             })}
           </div>
 
-          {/* Curved Arrow(s): Domain Heads -> Members (3 converging curved arrows for Innovations & External Affairs) */}
+          {/* Curved Arrow: Domain Heads -> Members */}
           <div
             className="hidden shrink-0 items-center justify-center transition-all duration-300 lg:flex"
             style={{ paddingTop: `${48 + activeDomainIndex * 150}px` }}
           >
-            {selectedDomainId === 'innovations' || selectedDomainId === 'external-affairs' ? (
-              <svg width="48" height="168" viewBox="0 0 48 168" fill="none" className="text-slate-600">
-                {/* Arrow 1 */}
-                <path d="M4 34 Q 22 22, 41 24" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-                <path d="M35 19 L 42 24 L 36 30" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                {/* Arrow 2 */}
-                <path d="M4 90 Q 22 78, 41 80" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-                <path d="M35 75 L 42 80 L 36 86" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                {/* Arrow 3 */}
-                <path d="M4 146 Q 22 134, 41 136" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-                <path d="M35 131 L 42 136 L 36 142" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            ) : (
-              <svg width="44" height="28" viewBox="0 0 44 28" fill="none" className="text-slate-600">
-                <path
-                  d="M3 23 Q 18 8, 39 9"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M33 4 L 40 9 L 34 15"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
+            <svg width="44" height="28" viewBox="0 0 44 28" fill="none" className="text-slate-600">
+              <path
+                d="M3 23 Q 18 8, 39 9"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M33 4 L 40 9 L 34 15"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
 
           {/* Column 3: Members under selected Domain Head */}
